@@ -1,0 +1,59 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Oracle.ManagedDataAccess.Client;
+
+namespace DBPRojectFinal
+{
+    public partial class Form22 : Form
+    {
+        OracleConnection con;
+        public Form22()
+        {
+            InitializeComponent();
+        }
+
+        private void Form22_Load(object sender, EventArgs e)
+        {
+            string conStr = @"DATA SOURCE = localhost:1521/xe; USER ID =TAHIR; PASSWORD=abc";
+            con = new OracleConnection(conStr);
+            try
+            {
+                con.Open();
+
+                // Query to select data from the constituencies table
+                string query = "SELECT * FROM voters";
+
+                // Create a command with the query and connection
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                // Create a DataTable to store the results
+                DataTable dt = new DataTable();
+
+                // Load data from OracleDataAdapter into the DataTable
+                using (OracleDataAdapter da = new OracleDataAdapter(cmd))
+                {
+                    da.Fill(dt);
+                }
+
+                // Bind the DataTable to the DataGridView
+                dataGridView1.DataSource = dt;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message);
+            }
+            finally
+            {
+                // Close the connection
+                con.Close();
+            }
+        }
+    }
+}

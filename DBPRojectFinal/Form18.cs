@@ -1,0 +1,77 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Oracle.ManagedDataAccess.Client;
+
+namespace DBPRojectFinal
+{
+    public partial class Form18 : Form
+    {
+        OracleConnection con;
+        public Form18()
+        {
+            InitializeComponent();
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            this.Hide();
+            Form2 form2 = new Form2();
+            form2.ShowDialog();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            int id;
+            if (int.TryParse(textBox4.Text, out id))
+            {
+                DeleteRowById(id);
+            }
+            else
+            {
+                MessageBox.Show("Please enter a valid ID.");
+            }
+        }
+        private void DeleteRowById(int id)
+        {
+            string conStr = @"DATA SOURCE = localhost:1521/xe; USER ID =TAHIR; PASSWORD=abc";
+            con = new OracleConnection(conStr);
+
+            try
+            {
+                con.Open();
+                string deleteQuery = "DELETE FROM pollingstation WHERE POL_ID = :POL_ID";
+                OracleCommand cmd = new OracleCommand(deleteQuery, con);
+                cmd.Parameters.Add(new OracleParameter("POL_ID", id));
+
+                int rowsAffected = cmd.ExecuteNonQuery();
+
+                if (rowsAffected > 0)
+                {
+                    MessageBox.Show("Row deleted successfully.");
+                }
+                else
+                {
+                    MessageBox.Show("No row found with the specified ID.");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message);
+            }
+            finally
+            {
+                if (con.State == ConnectionState.Open)
+                {
+                    con.Close();
+                }
+            }
+        }
+    }
+}
